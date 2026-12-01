@@ -7,14 +7,14 @@
 | Projet | `VoiceKit` (`GettingStarted v0.1.0`, `TwoClickConversationLVGL`, `VoiceSettingsDemo`) |
 | Version déclarée | `0.6.7.2` (`src/core/VoiceHubConfig.h`, `library.json`, `library.properties`) |
 | Version du Skill | `cores3-hardware-validation v0.1.0.1` |
-| Date de génération | `2026-11-30` |
-| Commit Git analysé | `adc5d75` (branche `main` ; dernier commit source : `b5fc511`) |
-| État de l'arbre de travail | `CLEAN` (aucune modification Git suivie ; fichiers locaux ignorés `examples/*/include/secrets.h` et dossiers `.pio/` présents sur disque) |
+| Date de génération | `2026-11-30` (mis à jour le `2026-12-01` après exécution `QUICK`) |
+| Commit Git testé / analysé | `adc5d75` (branche `main` ; `HEAD` dépôt `e53aa1e` uniquement documentation/rapports ; dernier commit source : `b5fc511`) |
+| État de l'arbre de travail | `CLEAN` avant enregistrement des résultats (fichiers locaux ignorés `examples/*/include/secrets.h` et dossiers `.pio/` présents sur disque) |
 | Matériel cible | `M5Stack CoreS3 (ESP32-S3 + PSRAM, écran IPS 320x240 ILI9342C/E, micro ES7210, haut-parleur AW88298)` |
 | Mode de validation | `QUICK` |
 | Dépendances locales / Config non versionnée | `symlink://../..` vers VoiceKit ; `m5stack/M5CoreS3@1.0.0`, `m5stack/M5Unified@0.2.23`, `lvgl/lvgl@9.2.2` / `^9.2.2` ; `libesp_sr_wakenet_s3.a` ; `examples/*/include/secrets.h` (`REDACTED`) |
-| Opérateur / Source de preuve | `NOT YET EXECUTED` (aucun essai matériel exécuté ni log matériel produit dans cette session) |
-| Validité d'un rapport antérieur | `N/A` (premier rapport `reports/HARDWARE_VALIDATION.md` ; les validations antérieures `v0.6.6.2`/`v0.6.7.1` dans `docs/release/` sont `STALE` et consignées en section 7) |
+| Opérateur / Source de preuve | `Résultats observés sur M5Stack CoreS3 rapportés par l'utilisateur le 2026-12-01 (format compact QUICK : HW-001 à HW-008 PASS)` |
+| Validité du rapport | `CURRENT` pour le candidat `v0.6.7.2` / `adc5d75` (aucun changement de code source entre `adc5d75` et `e53aa1e` ; les validations antérieures `v0.6.6.2`/`v0.6.7.1` dans `docs/release/` sont `STALE` et consignées en section 7) |
 | Rapport d'audit associé | `reports/FIRMWARE_AUDIT.md` (`CURRENT`) |
 | Plan et fiche associés | `reports/HARDWARE_TEST_PLAN.md`, `reports/HARDWARE_TEST_CHECKLIST.md` |
 
@@ -24,9 +24,9 @@
 
 | Statut | Nombre |
 | :--- | :--- |
-| `PASS` | `0` |
+| `PASS` | `8` |
 | `FAIL` | `0` |
-| `NOT TESTED` (Mode actif `QUICK`) | `8` |
+| `NOT TESTED` (Mode actif `QUICK`) | `0` |
 | `NOT TESTED` (Différés hors mode `QUICK`) | `16` *(dont `5` critiques `P0`)* |
 | `NOT APPLICABLE` | `5` |
 | **Total applicable** | `24` |
@@ -39,14 +39,14 @@
 
 | ID | Priorité | Exemple cible | Scénario | Durée est. | Réf. Audit | Résultat attendu | Résultat observé | Statut |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `HW-001` | `P0` | `GettingStarted` | Démarrage à froid, affichage `320x240`, Wi-Fi et TLS OpenAI | `1 min` | `AUD-002` | Boot propre, paysage `320x240`, `READY`/`Online`, log `[AI] OpenAI Realtime session READY`, sans erreur `mbedtls` | `En attente d'exécution` | `NOT TESTED` |
-| `HW-002` | `P0` | `GettingStarted` | Conversation vocale complète OpenAI | `1 min` | `AUD-002`, `AUD-004`, `AUD-007` | `READY` → `LISTENING` → `PROCESSING` → `SPEAKING` → `READY`, `[VAD] Speech VALID`, audio clair | `En attente d'exécution` | `NOT TESTED` |
-| `HW-003` | `P0` | `TwoClickConversationLVGL` | Conversation vocale complète Gemini | `2 min` | `AUD-013`, `AUD-012` | Connexion Gemini OK (modèle `app_config.h` accepté), réponse vocale claire, retour `PRÊT` sans gel | `En attente d'exécution` | `NOT TESTED` |
-| `HW-004` | `P0` | `GettingStarted` | Interruption `STOP` pendant une réponse vocale | `1 min` | `AUD-003`, `AUD-007`, `AUD-017` | Coupure audio immédiate, aucun crash ni résidu, retour `READY`, tour suivant OK | `En attente d'exécution` | `NOT TESTED` |
-| `HW-005` | `P0` | `GettingStarted` | Annulation `STOP` pendant l'écoute microphone | `1 min` | `AUD-003`, `AUD-004`, `AUD-007`, `AUD-017` | Capture annulée sans réponse IA, retour `READY`, bus I2S sain au tour suivant | `En attente d'exécution` | `NOT TESTED` |
-| `HW-006` | `P0` | `GettingStarted` | Double clic accidentel et rafale de clics rapides | `1 min` | `AUD-004`, `AUD-007` | Pas de double session ni freeze/reset, captures `< 350 ms` rejetées, retour stable à `READY` | `En attente d'exécution` | `NOT TESTED` |
-| `HW-007` | `P0` | `VoiceSettingsDemo` | Changement de fournisseur à chaud Gemini ↔ OpenAI | `2 min` | `AUD-005`, `AUD-006`, `AUD-002`, `AUD-019` | Profil confirmé serveur + audio sur les 2 fournisseurs, aucun deadlock ; relever orientation (`AUD-005`) | `En attente d'exécution` | `NOT TESTED` |
-| `HW-008` | `P0` | `GettingStarted` | Déconnexion réseau et reconnexion automatique | `1–2 min` | `AUD-003`, `AUD-008` | Passage `RECONNECTING` sans crash/gel, reconnexion auto à `READY`, audio audible après reprise | `En attente d'exécution` | `NOT TESTED` |
+| `HW-001` | `P0` | `GettingStarted` | Démarrage à froid, affichage `320x240`, Wi-Fi et TLS OpenAI | `1 min` | `AUD-002` | Boot propre, paysage `320x240`, `READY`/`Online`, log `[AI] OpenAI Realtime session READY`, sans erreur `mbedtls` | `PASS rapporté par l'utilisateur (2026-12-01, commit adc5d75, M5Stack CoreS3)` | `PASS` |
+| `HW-002` | `P0` | `GettingStarted` | Conversation vocale complète OpenAI | `1 min` | `AUD-002`, `AUD-004`, `AUD-007` | `READY` → `LISTENING` → `PROCESSING` → `SPEAKING` → `READY`, `[VAD] Speech VALID`, audio clair | `PASS rapporté par l'utilisateur (2026-12-01, commit adc5d75, M5Stack CoreS3)` | `PASS` |
+| `HW-003` | `P0` | `TwoClickConversationLVGL` | Conversation vocale complète Gemini | `2 min` | `AUD-013`, `AUD-012` | Connexion Gemini OK (modèle `app_config.h` accepté), réponse vocale claire, retour `PRÊT` sans gel | `PASS rapporté par l'utilisateur (2026-12-01, commit adc5d75, M5Stack CoreS3)` | `PASS` |
+| `HW-004` | `P0` | `GettingStarted` | Interruption `STOP` pendant une réponse vocale | `1 min` | `AUD-003`, `AUD-007`, `AUD-017` | Coupure audio immédiate, aucun crash ni résidu, retour `READY`, tour suivant OK | `PASS rapporté par l'utilisateur (2026-12-01, commit adc5d75, M5Stack CoreS3)` | `PASS` |
+| `HW-005` | `P0` | `GettingStarted` | Annulation `STOP` pendant l'écoute microphone | `1 min` | `AUD-003`, `AUD-004`, `AUD-007`, `AUD-017` | Capture annulée sans réponse IA, retour `READY`, bus I2S sain au tour suivant | `PASS rapporté par l'utilisateur (2026-12-01, commit adc5d75, M5Stack CoreS3)` | `PASS` |
+| `HW-006` | `P0` | `GettingStarted` | Double clic accidentel et rafale de clics rapides | `1 min` | `AUD-004`, `AUD-007` | Pas de double session ni freeze/reset, captures `< 350 ms` rejetées, retour stable à `READY` | `PASS rapporté par l'utilisateur (2026-12-01, commit adc5d75, M5Stack CoreS3)` | `PASS` |
+| `HW-007` | `P0` | `VoiceSettingsDemo` | Changement de fournisseur à chaud Gemini ↔ OpenAI | `2 min` | `AUD-005`, `AUD-006`, `AUD-002`, `AUD-019` | Profil confirmé serveur + audio sur les 2 fournisseurs, aucun deadlock ; relever orientation (`AUD-005`) | `PASS rapporté par l'utilisateur (2026-12-01, commit adc5d75, M5Stack CoreS3)` | `PASS` |
+| `HW-008` | `P0` | `GettingStarted` | Déconnexion réseau et reconnexion automatique | `1–2 min` | `AUD-003`, `AUD-008` | Passage `RECONNECTING` sans crash/gel, reconnexion auto à `READY`, audio audible après reprise | `PASS rapporté par l'utilisateur (2026-12-01, commit adc5d75, M5Stack CoreS3)` | `PASS` |
 
 ---
 
@@ -82,21 +82,24 @@
 
 ## 5. Tests en échec (`FAIL`) et anomalies observées
 
-- Aucun échec enregistré à ce stade (aucun test matériel encore exécuté).
+- Aucun échec enregistré sur la campagne `QUICK` du `2026-12-01` (`8 PASS`, `0 FAIL`, `0 NOT TESTED` sur `HW-001` à `HW-008`).
+- **Avertissement sur les anomalies statiques** : La réussite des 8 scénarios `QUICK` ne résout pas les anomalies statiques identifiées dans `reports/FIRMWARE_AUDIT.md` (notamment `AUD-001` à `AUD-019`). Les défauts de sécurité, de concurrence, de gestion mémoire, de gestion d'erreurs ou d'orientation sur les autres exemples restent ouverts jusqu'à correction dans le code et vérification ciblée.
 
 ---
 
 ## 6. Faits observés vs. zones non vérifiées
 
-- **Faits vérifiés sur matériel** : Aucun pour le candidat actuel (`VoiceKit v0.6.7.2`, commit `adc5d75`).
-- **Zones non vérifiées / en attente** :
-  - L'ensemble des 8 scénarios actifs `QUICK` (`HW-001` à `HW-008`) reste `NOT TESTED`.
-  - Les 5 scénarios critiques différés (`HW-009` à `HW-013`, couvrant `AUD-001`, `AUD-004`, `AUD-005`, `AUD-006`, `AUD-016`, `AUD-017`) et les 11 scénarios `P1`/`P2` (`HW-014` à `HW-024`) restent `NOT TESTED`.
+- **Faits vérifiés sur matériel** :
+  - Campagne `QUICK` exécutée le `2026-12-01` sur `M5Stack CoreS3` pour `VoiceKit v0.6.7.2` (commit `adc5d75`) : `HW-001`, `HW-002`, `HW-003`, `HW-004`, `HW-005`, `HW-006`, `HW-007` et `HW-008` rapportés `PASS` par l'utilisateur (`8/8`).
+  - Aucun extrait de log série détaillé ni mesure métrique instrumentée (stack high-water mark, fragmentation SRAM, latence `loop()`) n'a été fourni avec ce retour compact.
+- **Zones non vérifiées / anomalies statiques non résolues** :
+  - Les 16 scénarios applicables différés hors mode `QUICK` restent `NOT TESTED` : les 5 scénarios critiques `P0` (`HW-009` à `HW-013`, couvrant `AUD-001`, `AUD-004`, `AUD-005`, `AUD-006`, `AUD-016`, `AUD-017`) et les 11 scénarios `P1`/`P2` (`HW-014` à `HW-024`).
+  - Les anomalies statiques recensées dans `reports/FIRMWARE_AUDIT.md` **ne sont pas considérées comme résolues** uniquement parce que les tests `QUICK` sont `PASS` : un essai nominal réussi n'exclut ni les conditions de course, ni les échecs sous charge/endurance, ni les cas d'erreur provoqués, ni les problèmes présents dans les exemples non testés.
   - La compilation PlatformIO (`pio run`) n'a pas été exécutée dans cette session.
-- **Recommandations pour l'opérateur** :
-  1. Exécuter les 8 tests de `reports/HARDWARE_TEST_CHECKLIST.md` sur le CoreS3 avec le moniteur série ouvert (`115200 bauds`).
-  2. Porter une attention particulière aux points à haut risque identifiés dans `reports/FIRMWARE_AUDIT.md` : handshake TLS OpenAI (`HW-001` / `AUD-002`), modèle Gemini `models/gemini-3.8-live` (`HW-003` / `AUD-013`), rotation écran `setRotation(1)` dans `VoiceSettingsDemo` (`HW-007` / `AUD-005`), et stabilité lors de `STOP`/déconnexion (`HW-004`, `HW-005`, `HW-008` / `AUD-003`).
-  3. Renvoyer les résultats au format compact (`HW-001 PASS`, `HW-003 FAIL — ...`) pour mettre à jour ce rapport.
+- **Recommandations pour la suite** :
+  1. Ne pas considérer les anomalies de `reports/FIRMWARE_AUDIT.md` comme closes sur la seule base du `QUICK` `8/8`.
+  2. Traiter en priorité les vérifications et corrections critiques différées (`HW-009` à `HW-013`, y compris la remédiation Git/secrets `AUD-001` hors banc matériel).
+  3. Exécuter les tests `STANDARD`/`FULL` (`HW-014` à `HW-024`) avant toute décision de release.
 
 ---
 
