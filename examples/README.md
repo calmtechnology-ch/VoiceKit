@@ -1,4 +1,79 @@
-# Catalogue Pédagogique des Exemples — VoiceKit v0.6.7.2
+# Examples Catalog · Catalogue Pédagogique des Exemples — VoiceKit v0.6.7.2
+
+**[English](#english)** | **[Français](#français)**
+
+---
+
+## English
+
+This directory contains the **12 official examples** of VoiceKit (11 PlatformIO projects and 1 Arduino IDE example), organized in progressive order of discovery for **M5Stack CoreS3**.
+
+> **How to get started?** For all examples requiring Internet access, copy `include/secrets.example.h` to `include/secrets.h` in the example's folder, fill in your 2.4 GHz Wi-Fi credentials and API key, then run `pio run -t upload`. See the **[Quick Start Guide](../docs/QUICK_START.md)**.
+
+---
+
+### Which Entry Point Should You Choose: `VoiceKit.h` or `VoxCoreVoice.h`?
+
+In the VoiceKit library, two public headers coexist without redundancy:
+
+- **`<VoiceKit.h>` (recommended for any new project)**: high-level, unified facade. It delegates to the internal `VoxCoreVoice` engine while providing a simplified API for TTS (`say`), STT (`listen`), continuous listening, conversation, Wake Word, and voice profiles.
+- **`<VoxCoreVoice.h>` (direct engine / advanced use)**: used directly by several historical examples and by low-level integrations with `VoiceInteractionController` or `IntegratedVoicePipeline` (also accessible via `VoiceKit::getEngine()`).
+
+Both headers are stable, maintained public APIs. For a new, simple application project, start with `<VoiceKit.h>`.
+
+---
+
+### Level 1 — Beginner
+
+Ideal for verifying your hardware and performing your first voice interaction step by step.
+
+| Example | Main Function | Provider | Interface | Extra Hardware | Internet | Difficulty | Validation Status | Documentation |
+|---|---|---|---|---|---|---|---|---|
+| [`MinimalTTS`](MinimalTTS/) | Make the CoreS3 speak (24 kHz TTS speech synthesis) | Google Gemini Live | M5GFX + Serial | None | Yes | Beginner | PlatformIO build validated (`v0.6.7.2`) | [README](MinimalTTS/README.md) |
+| [`MinimalSTT`](MinimalSTT/) | Recognize speech via Push-to-Talk (16 kHz STT) | Google Gemini Live | M5GFX + Serial | None | Yes | Beginner | PlatformIO build validated (`v0.6.7.2`) | [README](MinimalSTT/README.md) |
+| [`MinimalConversation`](MinimalConversation/) | First bidirectional voice conversation | Google Gemini Live | M5GFX + Serial | None | Yes | Beginner | PlatformIO build validated (`v0.6.7.2`) | [README](MinimalConversation/README.md) |
+| [`TwoClickConversationLVGL`](TwoClickConversationLVGL/) | Two-click touch PTT conversation (`PARLER` / `TERMINER`), local VAD validation, and `STOP` button | OpenAI Realtime *(default)* & Google Gemini Live *(configurable)* | LVGL 9 + M5GFX + Serial | None | Yes | Beginner | PlatformIO build validated (`v0.6.7.2`); 8/8 CoreS3 MAT validated in v0.6.7.1 | [README](TwoClickConversationLVGL/README.md) |
+
+---
+
+### Level 2 — Intermediate
+
+To use OpenAI Realtime, customize voices/languages, diagnose the system, or test the offline wake word.
+
+| Example | Main Function | Provider | Interface | Extra Hardware | Internet | Difficulty | Validation Status | Documentation |
+|---|---|---|---|---|---|---|---|---|
+| [`OpenAIConversationLVGL`](OpenAIConversationLVGL/) | Real-time conversation with OpenAI Realtime and LVGL 9 touch interface | OpenAI Realtime | LVGL 9 + Serial | None | Yes | Intermediate | PlatformIO build validated (`v0.6.7.2`) | [README](OpenAIConversationLVGL/README.md) |
+| [`VoiceSettingsDemo`](VoiceSettingsDemo/) | Multilingual selection, voice profiles (20 voices), and NVS persistence | Google Gemini Live & OpenAI Realtime | LVGL 9 + M5GFX + Serial | None | Yes | Intermediate | PlatformIO build validated (`v0.6.7.2`) | [README](VoiceSettingsDemo/README.md) |
+| [`VoiceDiagnostics`](VoiceDiagnostics/) | Telemetry, latency, and system diagnostics dashboard | Google Gemini Live | M5GFX + Serial | None | Yes | Intermediate | PlatformIO build validated (`v0.6.7.2`) | [README](VoiceDiagnostics/README.md) |
+| [`WakeWordFoundation`](WakeWordFoundation/) | Local offline detection of the wake word "Bonjour ESP" (WakeNet 9) *(experimental)* | Offline (ESP-SR WakeNet) | Serial | None | No | Intermediate | PlatformIO build validated (`v0.6.7.2`) | [README](WakeWordFoundation/README.md) |
+
+---
+
+### Level 3 — Advanced
+
+Complete architectures combining voice pipeline, secure local commands, or hands-free wake-up.
+
+| Example | Main Function | Provider | Interface | Extra Hardware | Internet | Difficulty | Validation Status | Documentation |
+|---|---|---|---|---|---|---|---|---|
+| [`IntegratedVoiceDemo`](IntegratedVoiceDemo/) | Complete orchestrator (`IntegratedVoicePipeline`): listening, local commands, sensitive confirmation, AI, and TTS | Google Gemini Live & OpenAI Realtime | LVGL 9 + M5GFX + Serial | None | Yes | Advanced | PlatformIO build validated (`v0.6.7.2`); 19/20 CoreS3 scenarios validated in v0.6.6.2 | [README](IntegratedVoiceDemo/README.md) |
+| [`WakeWordConversation`](WakeWordConversation/) | Full hands-free cycle: local wake word → cloud conversation → return to standby *(experimental)* | Google Gemini Live & OpenAI Realtime | M5GFX + Serial | None | Yes | Advanced | PlatformIO build validated (`v0.6.7.2`) | [README](WakeWordConversation/README.md) |
+| [`LocalToolRegistryDemo`](LocalToolRegistryDemo/) | Offline secure local hardware tool registry (`ToolRegistry`: `READ_ONLY`, `WRITE`, `SENSITIVE`) | Offline (no cloud) | M5GFX + Serial | None | No | Advanced | PlatformIO build validated (`v0.6.7.2`) | [README](LocalToolRegistryDemo/README.md) |
+
+---
+
+### Arduino IDE Section
+
+| Example | Main Function | Provider | Interface | Extra Hardware | Internet | Difficulty | Validation Status | Documentation |
+|---|---|---|---|---|---|---|---|---|
+| [`MinimalTTS_Arduino`](MinimalTTS_Arduino/) | Standalone TTS speech synthesis in Arduino IDE sketch format (`.ino`) | Google Gemini Live | M5GFX + Serial | None | Yes | Beginner (Arduino IDE) | Structure and documentation validated; Arduino CLI build not executed automatically (`NOT TESTED`) | [README](MinimalTTS_Arduino/README.md) |
+
+> **Tip:** For any project going beyond a simple TTS test (especially with LVGL 9 or WakeNet), **PlatformIO** remains the officially recommended environment.
+
+[Passer en Français ↓](#français)
+
+---
+
+## Français
 
 Ce répertoire contient les **12 exemples officiels** de VoiceKit (11 projets PlatformIO et 1 exemple Arduino IDE), organisés par ordre progressif de découverte pour **M5Stack CoreS3**.
 
@@ -6,7 +81,7 @@ Ce répertoire contient les **12 exemples officiels** de VoiceKit (11 projets Pl
 
 ---
 
-## Quel point d'entrée choisir : `VoiceKit.h` ou `VoxCoreVoice.h` ?
+### Quel point d'entrée choisir : `VoiceKit.h` ou `VoxCoreVoice.h` ?
 
 Dans la bibliothèque VoiceKit, deux en-têtes publics coexistent sans redondance :
 
@@ -17,7 +92,7 @@ Les deux en-têtes sont des API publiques stables et maintenues. Pour un nouveau
 
 ---
 
-## Niveau 1 — Débutant
+### Niveau 1 — Débutant
 
 Idéal pour vérifier votre matériel et réaliser votre première interaction vocale étape par étape.
 
@@ -30,7 +105,7 @@ Idéal pour vérifier votre matériel et réaliser votre première interaction v
 
 ---
 
-## Niveau 2 — Intermédiaire
+### Niveau 2 — Intermédiaire
 
 Pour utiliser OpenAI Realtime, personnaliser les voix/langues, diagnostiquer le système ou tester le mot de réveil hors ligne.
 
@@ -43,7 +118,7 @@ Pour utiliser OpenAI Realtime, personnaliser les voix/langues, diagnostiquer le 
 
 ---
 
-## Niveau 3 — Avancé
+### Niveau 3 — Avancé
 
 Architectures complètes combinant pipeline vocal, commandes locales sécurisées ou réveil mains libres.
 
@@ -55,7 +130,7 @@ Architectures complètes combinant pipeline vocal, commandes locales sécurisée
 
 ---
 
-## Rubrique Arduino IDE
+### Rubrique Arduino IDE
 
 | Exemple | Fonction principale | Fournisseur | Interface | Matériel suppl. | Internet | Difficulté | État de validation | Documentation |
 |---|---|---|---|---|---|---|---|---|

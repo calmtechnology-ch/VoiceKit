@@ -1,10 +1,90 @@
-# VoiceKit v0.6.7.2 — Limitations Connues & Périmètre Opérationnel
+# VoiceKit v0.6.7.2 — Known Limitations & Operational Scope · Limitations Connues & Périmètre Opérationnel
+
+**[English](#english)** | **[Français](#français)**
+
+---
+
+## English
+
+This document transparently details the hardware, network, cloud, and software constraints identified for **VoiceKit v0.6.7.2**.
+
+---
+
+### 1. Hardware Limitations
+
+- **Exclusively supported hardware:** M5Stack CoreS3 (ESP32-S3FN8, 16 MB Flash, 8 MB Octal SPI PSRAM). Earlier M5Stack models (Core Basic, Core2, Fire, Atom, StickC) lack the required hardware capabilities (no dual ES7210 microphones, no ESP32-S3 vector instructions required for WakeNet).
+- **Wireless network:** The ESP32-S3 only supports the **2.4 GHz Wi-Fi band (802.11 b/g/n)**. Pure 5 GHz networks are not detected.
+- **Microphone and acoustics:** Voice capture is optimized for a usage distance of 20 to 70 cm in a moderately noisy indoor environment. In industrial or very noisy environments, the absence of active multi-microphone noise cancellation may degrade transcription quality.
+- **Internal speaker:** The built-in AW88298 speaker (1 W) is suited for near-field listening. To avoid acoustic clipping at high volume, the recommended software setting is between 60% and 85%.
+
+---
+
+### 2. Network and Transport Limitations
+
+- **Internet connection required:** Speech-to-Text (STT), online Text-to-Speech (TTS), and conversation features (Gemini Live / OpenAI Realtime) require a permanent, low-latency Internet connection (ping < 150 ms to cloud servers recommended).
+- **TLS encryption:** Secure WebSocket (`wss://`) consumes approximately 40 to 55 KB of internal RAM for handshake buffers and X.509 certificates.
+- **SNTP time synchronization:** Establishing a TLS session requires a valid date and time to verify root certificate validity. VoiceKit attempts SNTP synchronization as soon as an IP address is acquired.
+
+---
+
+### 3. Cloud AI Service Limitations
+
+- **Google Gemini Live:**
+  - Requires a valid Google AI Studio API key.
+  - Subject to Gemini Multimodal Live API quotas and usage limits.
+  - Session duration is server-limited according to Google's policies.
+- **OpenAI Realtime:**
+  - Requires an OpenAI account with access to the Realtime API (`gpt-4o-realtime-preview` model).
+  - Billed per audio second / token according to OpenAI's pricing schedule.
+- **Voice and language availability:**
+  - The voice catalog is predefined by each provider (Gemini: Puck, Charon, Aoede, Fenrir, Kore; OpenAI: alloy, echo, shimmer, ash, ballad, coral, sage, verse, marin, cedar).
+  - Pronunciation and intonation fidelity depend entirely on the selected cloud model.
+
+---
+
+### 4. Experimental Features
+
+- **Offline Wake Word Detection (`WakeWordFoundation`):**
+  - Pre-trained WakeNet 9 acoustic model for the phrase "Bonjour ESP".
+  - Sensitivity optimized for regular speech rate at 30 cm.
+  - False positives or false negatives may increase in the presence of background music or television noise.
+- **Adaptive Continuous Listening Mode (`ContinuousSTT`):**
+  - Energy-threshold segmentation (local VAD) can be affected by ambient noise or air puffs.
+  - For maximum reliability in public or shared environments, **Push-to-Talk (PTT)** remains the recommended nominal mode.
+
+---
+
+### 5. Software Compatibility and Environments
+
+- **C++17 standard mandatory:** The codebase uses C++17 features (`std::string_view`, structured bindings, generic lambdas). Configurations with `-std=gnu++11` fail to compile.
+- **PlatformIO vs Arduino IDE:**
+  - **PlatformIO:** Reference environment validated across all 11 official PlatformIO examples.
+  - **Arduino IDE:** The standalone `MinimalTTS_Arduino.ino` example is provided for compatibility. However, due to the complexity of partition tables and static binaries (`libesp_sr_wakenet_s3.a`), PlatformIO is strongly recommended for any advanced application.
+- **Flash partitioning:**
+  - Examples integrating LVGL 9 and multiple fonts (`IntegratedVoiceDemo`, `VoiceSettingsDemo`) exceed the default 2 MB partition size (`no_ota.csv`) and strictly require `partitions_16MB.csv` (8 MB app partition).
+
+---
+
+### 6. Known Non-Blocking Issues
+
+- **LVGL 9 deprecation warnings in examples:**
+  - When compiling LVGL 9–based examples, compiler warnings may report upcoming deprecation of certain macros (`lv_obj_remove_flag`, `lv_obj_add_flag`). These warnings do not affect firmware execution or stability.
+- **Initial Wi-Fi FastConnect delay:**
+  - If the access point's Wi-Fi channel or BSSID has changed since the last boot, the initial FastConnect attempt times out after 3.5 seconds and automatically falls back to a full scan without user intervention.
+- **Exclusion of API keys from NVS backups:**
+  - By strict security design (invariant INV-10), no API key is ever saved to the board's NVS memory. After a power cycle, API keys must be supplied by the application configuration (`VoiceKitConfig`).
+
+[Passer en Français ↓](#français)
+
+---
+
+## Français
 
 Ce document détaille de manière transparente les contraintes physiques, réseau, cloud et logicielles identifiées pour **VoiceKit v0.6.7.2**.
 
 ---
 
-## 1. Limitations Matérielles
+### 1. Limitations Matérielles
 
 - **Matériel supporté exclusivement :** M5Stack CoreS3 (ESP32-S3FN8, 16 Mo Flash, 8 Mo PSRAM Octal SPI). Les versions antérieures de M5Stack (Core Basic, Core2, Fire, Atom, StickC) ne disposent pas des capacités matérielles requises (absence de double micro ES7210, instructions vectorielles ESP32-S3 requises pour WakeNet).
 - **Réseau sans fil :** L'ESP32-S3 ne prend en charge que la bande Wi-Fi **2.4 GHz (802.11 b/g/n)**. Les réseaux 5 GHz purs ne sont pas détectés.
@@ -13,7 +93,7 @@ Ce document détaille de manière transparente les contraintes physiques, résea
 
 ---
 
-## 2. Limitations Réseau et Transport
+### 2. Limitations Réseau et Transport
 
 - **Connexion Internet requise :** Les fonctionnalités de transcription (STT), de synthèse (TTS en ligne) et de conversation (Gemini Live / OpenAI Realtime) nécessitent une connexion Internet permanente à faible latence (ping < 150 ms recommandé vers les serveurs cloud).
 - **Chiffrement TLS :** Le protocole WebSocket sécurisé (`wss://`) consomme environ 40 à 55 Ko de RAM interne pour les tampons de négociation et les certificats X.509.
@@ -21,7 +101,7 @@ Ce document détaille de manière transparente les contraintes physiques, résea
 
 ---
 
-## 3. Limitations des Services Cloud d'IA
+### 3. Limitations des Services Cloud d'IA
 
 - **Google Gemini Live :**
   - Nécessite une clé API Google AI Studio valide.
@@ -36,7 +116,7 @@ Ce document détaille de manière transparente les contraintes physiques, résea
 
 ---
 
-## 4. Fonctionnalités Expérimentales
+### 4. Fonctionnalités Expérimentales
 
 - **Détection de Mot de Réveil Hors Ligne (`WakeWordFoundation`) :**
   - Modèle acoustique pré-entraîné WakeNet 9 pour la phrase « Bonjour ESP ».
@@ -48,7 +128,7 @@ Ce document détaille de manière transparente les contraintes physiques, résea
 
 ---
 
-## 5. Compatibilité Logicielle et Environnements
+### 5. Compatibilité Logicielle et Environnements
 
 - **Standard C++17 obligatoire :** Le code utilise des fonctionnalités C++17 (`std::string_view`, liaisons déstructurées, lambdas génériques). Les configurations avec `-std=gnu++11` échouent à la compilation.
 - **PlatformIO vs Arduino IDE :**
@@ -59,7 +139,7 @@ Ce document détaille de manière transparente les contraintes physiques, résea
 
 ---
 
-## 6. Problèmes Connus Non Bloquants
+### 6. Problèmes Connus Non Bloquants
 
 - **Avertissements de dépréciation LVGL 9 dans les exemples :**
   - Lors de la compilation d'exemples basés sur LVGL 9, des avertissements du compilateur peuvent signaler la dépréciation future de certaines macros (`lv_obj_remove_flag`, `lv_obj_add_flag`). Ces avertissements n'affectent ni l'exécution ni la stabilité du firmware.

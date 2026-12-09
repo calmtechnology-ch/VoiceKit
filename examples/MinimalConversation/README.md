@@ -1,10 +1,129 @@
 # MinimalConversation — VoiceKit v0.6.5.2
 
+**[English](#english)** | **[Français](#français)**
+
+---
+
+## English
+
+Official example of fluid bidirectional voice dialogue (Full-Duplex / Mode B) with **Google Gemini Live** on **M5Stack CoreS3**.
+
+---
+
+### 1. Objective
+
+Demonstrate a simple, responsive, complete conversational cycle:
+$$\text{Listening (PTT)} \longrightarrow \text{User transcription} \longrightarrow \text{AI thinking} \longrightarrow \text{Voice response (TTS)} \longrightarrow \text{Ready}$$
+The example is intentionally streamlined: it includes neither a complex orchestrator nor a tool registry, allowing natural conversation capabilities with Gemini Live to be tested in isolation.
+
+---
+
+### 2. Features
+
+- **Bidirectional conversation with Gemini Live**: Continuous 16 kHz PCM uplink and 24 kHz PCM downlink streaming over TLS WebSocket.
+- **Optimized microphone capture**: ES7210 microphone driven without interference with the output amplifier.
+- **Synchronized display**: Real-time transcription of what the user says and the assistant's reply text.
+- **High-fidelity TTS playback**: Clear audio via the built-in AW88298 speaker.
+- **Priority STOP interruption**: Ability to stop the ongoing voice response at any time via touch or serial command.
+- **Serial keyboard control**: Commands `P` (Speak), `R` (Release), and `S` (Stop) for test automation.
+- **Error handling and reconnection**: Explicit reporting of network and voice engine statuses.
+
+---
+
+### 3. Hardware Requirements
+
+- **Board**: M5Stack CoreS3 (ESP32-S3).
+- **Memory**: 8 MB OPI PSRAM required for simultaneous audio streams.
+- **Audio**: ES7210 microphone and AW88298 speaker.
+- **Power supply**: Stable 5V / 1A USB-C.
+
+---
+
+### 4. Configuration
+
+1. Create the credentials file:
+   ```bash
+   cp include/secrets.example.h include/secrets.h
+   ```
+2. Fill in `include/secrets.h`:
+   ```cpp
+   #define WIFI_SSID     "Your_WiFi_SSID"
+   #define WIFI_PASSWORD "Your_WiFi_Password"
+   #define GEMINI_KEY    "Your_Google_Gemini_API_Key"
+   ```
+
+---
+
+### 5. Build
+
+Build with PlatformIO:
+```bash
+pio run -d examples/MinimalConversation
+```
+
+---
+
+### 6. Upload
+
+1. Upload to the M5Stack CoreS3:
+   ```bash
+   pio run -d examples/MinimalConversation -t upload
+   ```
+2. Launch the serial monitor:
+   ```bash
+   pio device monitor -d examples/MinimalConversation -b 115200
+   ```
+
+---
+
+### 7. Usage
+
+1. Wait for initialization to complete (**PRET** badge in the top-right corner).
+2. **Ask a question**: Press and hold your finger on the blue **PARLER** button.
+3. Ask your question (e.g., *"Quelle est la capitale de l'Islande ?"*).
+4. **Release** the button: the status switches to **REFLEXION...** (orange).
+5. The assistant starts responding vocally (**REPONSE EN COURS** state, button changes to **STOP**).
+6. To interrupt the response, press the red **STOP** button.
+
+---
+
+### 8. Tests to Perform
+
+| # | Test | Procedure | Expected Result |
+|---|---|---|---|
+| 1 | Short exchange | Ask a brief factual question | Fast response, natural voice, transcribed text displayed. |
+| 2 | Multi-turn exchange | Ask 3 consecutive questions | Context is preserved, no engine restart. |
+| 3 | STOP interruption | Tap STOP as soon as the assistant starts speaking | Immediate audio cutoff, return to PRET state. |
+| 4 | Serial command | Send `P` in the console, speak, send `R` | Triggering and completion equivalent to touch press. |
+| 5 | Silence | Hold PARLER for 3 s without speaking, then release | No hallucination, clean return to initial state. |
+
+---
+
+### 9. Expected Results
+
+- Conversational cycle respected:
+  $$\text{READY} \longrightarrow \text{LISTENING} \longrightarrow \text{PROCESSING} \longrightarrow \text{SPEAKING} \longrightarrow \text{READY}$$
+- Acoustic clarity without whistling or excessive background hiss.
+- No accumulated latency after multiple conversation turns.
+
+---
+
+### 10. Known Limitations
+
+- Dependent on Wi-Fi network latency and Gemini Live server availability.
+- Does not support local tools or wake word triggering (see `LocalToolRegistryDemo` and `WakeWordConversation`).
+
+[Passer en Français ↓](#français)
+
+---
+
+## Français
+
 Exemple officiel de dialogue vocal bidirectionnel fluide (Full-Duplex / Mode B) avec **Google Gemini Live** sur **M5Stack CoreS3**.
 
 ---
 
-## 1. Objectif
+### 1. Objectif
 
 Démontrer un cycle conversationnel simple, réactif et complet :
 $$\text{Écoute (PTT)} \longrightarrow \text{Transcription utilisateur} \longrightarrow \text{Réflexion IA} \longrightarrow \text{Réponse vocale (TTS)} \longrightarrow \text{Prêt}$$
@@ -12,7 +131,7 @@ L'exemple reste délibérément épuré : il n'intègre pas d'orchestrateur comp
 
 ---
 
-## 2. Fonctionnalités
+### 2. Fonctionnalités
 
 - **Conversation bidirectionnelle avec Gemini Live** : Transmission continue PCM 16 kHz et réception de flux PCM 24 kHz via WebSocket TLS.
 - **Acquisition microphone optimisée** : Microphone ES7210 piloté sans interférence avec l'amplificateur de sortie.
@@ -24,7 +143,7 @@ L'exemple reste délibérément épuré : il n'intègre pas d'orchestrateur comp
 
 ---
 
-## 3. Matériel requis
+### 3. Matériel requis
 
 - **Carte** : M5Stack CoreS3 (ESP32-S3).
 - **Mémoire** : 8 Mo OPI PSRAM requise pour les flux audio simultanés.
@@ -33,7 +152,7 @@ L'exemple reste délibérément épuré : il n'intègre pas d'orchestrateur comp
 
 ---
 
-## 4. Configuration
+### 4. Configuration
 
 1. Créer le fichier d'identifiants :
    ```bash
@@ -48,7 +167,7 @@ L'exemple reste délibérément épuré : il n'intègre pas d'orchestrateur comp
 
 ---
 
-## 5. Compilation
+### 5. Compilation
 
 Compiler avec PlatformIO :
 ```bash
@@ -57,7 +176,7 @@ pio run -d examples/MinimalConversation
 
 ---
 
-## 6. Téléversement
+### 6. Téléversement
 
 1. Téléverser sur le M5Stack CoreS3 :
    ```bash
@@ -70,7 +189,7 @@ pio run -d examples/MinimalConversation
 
 ---
 
-## 7. Mode d'utilisation
+### 7. Mode d'utilisation
 
 1. Attendre la fin de l'initialisation (badge **PRET** en haut à droite).
 2. **Poser une question** : Maintenir le doigt appuyé sur le bouton bleu **PARLER**.
@@ -81,7 +200,7 @@ pio run -d examples/MinimalConversation
 
 ---
 
-## 8. Tests à effectuer
+### 8. Tests à effectuer
 
 | # | Test | Procédure | Résultat attendu |
 |---|---|---|---|
@@ -93,7 +212,7 @@ pio run -d examples/MinimalConversation
 
 ---
 
-## 9. Résultats attendus
+### 9. Résultats attendus
 
 - Cycle conversationnel respecté :
   $$\text{READY} \longrightarrow \text{LISTENING} \longrightarrow \text{PROCESSING} \longrightarrow \text{SPEAKING} \longrightarrow \text{READY}$$
@@ -102,7 +221,7 @@ pio run -d examples/MinimalConversation
 
 ---
 
-## 10. Limitations connues
+### 10. Limitations connues
 
 - Dépendant de la latence du réseau Wi-Fi et de la disponibilité du serveur Gemini Live.
 - Ne prend pas en charge les outils locaux ou le déclenchement par mot de réveil (voir `LocalToolRegistryDemo` et `WakeWordConversation`).
